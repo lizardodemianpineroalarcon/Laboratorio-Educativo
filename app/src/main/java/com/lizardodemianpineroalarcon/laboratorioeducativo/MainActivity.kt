@@ -1,4 +1,3 @@
-
 package com.lizardodemianpineroalarcon.laboratorioeducativo
 
 import android.app.Activity
