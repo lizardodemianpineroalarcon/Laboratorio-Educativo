@@ -7,8 +7,12 @@ android {
     namespace = "com.lizardodemianpineroalarcon.laboratorioeducativo"
     compileSdk = 35
 
+    ndkVersion = "27.0.12077973"
+
     defaultConfig {
-        applicationId = "com.lizardodemianpineroalarcon.laboratorioeducativo"
+        applicationId =
+            "com.lizardodemianpineroalarcon.laboratorioeducativo"
+
         minSdk = 26
         targetSdk = 35
 
@@ -16,7 +20,10 @@ android {
         versionName = "1.0"
 
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            abiFilters += listOf(
+                "arm64-v8a",
+                "armeabi-v7a"
+            )
         }
 
         externalNativeBuild {
@@ -27,8 +34,20 @@ android {
     }
 
     buildTypes {
-        release {
+        debug {
             isMinifyEnabled = false
+        }
+
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+
+            proguardFiles(
+                getDefaultProguardFile(
+                    "proguard-android-optimize.txt"
+                ),
+                "proguard-rules.pro"
+            )
         }
     }
 
