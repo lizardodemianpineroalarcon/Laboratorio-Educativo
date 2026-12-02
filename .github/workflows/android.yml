@@ -4,11 +4,9 @@ on:
   push:
     branches:
       - main
-
   pull_request:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -20,44 +18,36 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Descargar el repositorio
-      - name: Checkout
+      - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      # 2. Configurar Java
-      - name: Configurar JDK 17
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
-      # 3. Configurar Android SDK
-      - name: Configurar Android SDK
+      - name: Preparar Android SDK
         uses: android-actions/setup-android@v3
 
-      # 4. Instalar herramientas Android
-      - name: Instalar SDK, NDK y CMake
+      - name: Instalar componentes Android
         run: |
-          sdkmanager "platform-tools"
-          sdkmanager "platforms;android-35"
-          sdkmanager "build-tools;35.0.0"
-          sdkmanager "ndk;27.0.12077973"
-          sdkmanager "cmake;3.22.1"
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;27.0.12077973" \
+            "cmake;3.22.1"
 
-      # 5. Configurar permisos del Wrapper
-      - name: Preparar Gradle Wrapper
-        run: chmod +x gradlew
+      - name: Verificar Gradle Wrapper
+        run: |
+          chmod +x gradlew
+          ./gradlew --version
 
-      # 6. Verificar Gradle
-      - name: Verificar versión de Gradle
-        run: ./gradlew --version
-
-      # 7. Compilar APK
       - name: Compilar APK Debug
         run: ./gradlew assembleDebug
 
-      # 8. Guardar APK
-      - name: Subir APK
+      - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
           name: Laboratorio-Educativo-APK
