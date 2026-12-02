@@ -1,0 +1,43 @@
+# Gradle
+.gradle/
+.gradle-cache/
+build/
+**/build/
+
+# Android
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Kotlin
+.kotlin/
+
+# C++
+*.o
+*.so
+*.a
+
+# Temporales
+*.tmp
+*.temp
+*.log
+
+# Firmas privadas
+*.jks
+*.keystore
+keystore.properties
+
+# Archivos del sistema
+Thumbs.db
+desktop.ini
