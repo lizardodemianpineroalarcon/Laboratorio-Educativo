@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Burbujas -->
+    <path
+        android:fillColor="#FF8CDB"
+        android:pathData="M31,15 H37 V21 H31 Z M43,7 H49 V13 H43 Z M61,17 H67 V23 H61 Z"/>
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33,15 H35 V17 H33 Z M45,7 H47 V9 H45 Z M63,17 H65 V19 H63 Z"/>
+
+    <!-- Boca del tubo -->
+    <path
+        android:fillColor="#BDEFFF"
+        android:pathData="M35,25 H73 V33 H67 V39 H41 V33 H35 Z"/>
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M41,29 H67 V33 H41 Z"/>
+
+    <!-- Cuerpo de vidrio -->
+    <path
+        android:fillColor="#75CBEF"
+        android:pathData="M41,35 H67 V70 H63 V80 H57 V85 H51 V85 H45 V80 H41 Z"/>
+
+    <path
+        android:fillColor="#E8FBFF"
+        android:pathData="M45,39 H49 V72 H45 Z"/>
+
+    <!-- Líquido rosa -->
+    <path
+        android:fillColor="#FF42B8"
+        android:pathData="M43,59 H65 V70 H61 V78 H55 V82 H51 V82 H47 V78 H43 Z"/>
+
+    <path
+        android:fillColor="#FF9CE0"
+        android:pathData="M47,63 H51 V69 H47 Z M55,71 H59 V75 H55 Z"/>
+
+    <!-- Burbujas del líquido -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51,53 H55 V57 H51 Z M59,45 H63 V49 H59 Z M39,48 H43 V52 H39 Z"/>
+
+    <!-- Base del tubo -->
+    <path
+        android:fillColor="#BDEFFF"
+        android:pathData="M43,82 H65 V86 H59 V90 H49 V86 H43 Z"/>
+
+</vector>
