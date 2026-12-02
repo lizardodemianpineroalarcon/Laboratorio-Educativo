@@ -17,33 +17,25 @@ public:
     void initialize();
     void resize(int width, int height);
     void render();
-
-    void rotate(float deltaX, float deltaY);
-    void setBottleType(BottleType type);
+    void rotate(float dx, float dy);
+    void setBottleType(int type);
 
 private:
-    void createBottleMesh();
     void createShader();
+    void createMesh();
+
+    GLuint program;
+    GLint positionLocation;
+    GLint colorLocation;
+
+    int width;
+    int height;
+    int type;
 
     float rotationX;
     float rotationY;
 
-    int screenWidth;
-    int screenHeight;
-
-    BottleType bottleType;
-
-    GLuint program;
-    GLuint vertexBuffer;
-    GLuint indexBuffer;
-
-    GLint positionLocation;
-    GLint matrixLocation;
-
-    GLsizei indexCount;
-
     std::vector<GLfloat> vertices;
-    std::vector<GLushort> indices;
 };
 
 #endif
