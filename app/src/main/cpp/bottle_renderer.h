@@ -17,7 +17,8 @@ public:
     void initialize();
     void resize(int width, int height);
     void render();
-    void rotate(float dx, float dy);
+
+    void rotate(float deltaX, float deltaY);
     void setBottleType(int type);
 
 private:
@@ -25,8 +26,10 @@ private:
     void createMesh();
 
     GLuint program;
+
     GLint positionLocation;
     GLint colorLocation;
+    GLint matrixLocation;
 
     int width;
     int height;
