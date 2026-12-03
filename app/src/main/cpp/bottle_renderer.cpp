@@ -10,6 +10,7 @@ const char* vertexShaderSource = R"(
 attribute vec3 aPosition;
 
 uniform mat4 uMVP;
+uniform float uPointSize;
 
 void main() {
     gl_Position = uMVP * vec4(aPosition, 1.0);
@@ -79,6 +80,7 @@ BottleRenderer::BottleRenderer()
       positionLocation(-1),
       colorLocation(-1),
       matrixLocation(-1),
+      pointSizeLocation(-1),
       width(1),
       height(1),
       type(TEST_TUBE),
@@ -167,7 +169,7 @@ void BottleRenderer::createShader() {
         glGetUniformLocation(program, "uColor");
 
     matrixLocation =
-        glGetUniformLocation(program, "uMVP");
+        glGetUniformLocation(program, "uPointSize");
 }
 
 void BottleRenderer::resize(int w, int h) {
@@ -383,7 +385,8 @@ void BottleRenderer::renderParticles(
         );
     }
 
-    glPointSize(
+    glUniform1f(
+        pointSizeLocation,
         2.0f + particleSize * 0.08f
     );
 
