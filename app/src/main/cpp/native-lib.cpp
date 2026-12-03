@@ -30,7 +30,7 @@ Java_com_lizardodemianpineroalarcon_laboratorioeducativo_BottleNative_nativeRota
 }
 
 JNIEXPORT void JNICALL
-Java_com_lizarddemianpineroalarcon_laboratorioeducativo_BottleNative_nativeSetBottle(
+Java_com_lizardodemianpineroalarcon_laboratorioeducativo_BottleNative_nativeSetBottle(
     JNIEnv*, jobject, jint type) {
     renderer.setBottleType(type);
 }
