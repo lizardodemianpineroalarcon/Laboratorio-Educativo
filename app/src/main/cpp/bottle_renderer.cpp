@@ -14,7 +14,7 @@ uniform float uPointSize;
 
 void main() {
     gl_Position = uMVP * vec4(aPosition, 1.0);
-    gl_PointSize = 6.0;
+    gl_PointSize = uPointSize;
 }
 )";
 
@@ -169,6 +169,8 @@ void BottleRenderer::createShader() {
         glGetUniformLocation(program, "uColor");
 
     matrixLocation =
+        glGetUniformLocation(program, "uMVP");
+    pointSizeLocation =
         glGetUniformLocation(program, "uPointSize");
 }
 
