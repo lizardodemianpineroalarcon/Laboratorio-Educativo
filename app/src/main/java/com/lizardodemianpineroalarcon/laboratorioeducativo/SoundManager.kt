@@ -1,51 +1,66 @@
 package com.lizardodemianpineroalarcon.laboratorioeducativo
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.media.SoundPool
 
 class SoundManager(context: Context) {
 
-    private val soundPool = SoundPool.Builder()
-        .setMaxStreams(8)
-        .build()
+    private val soundPool: SoundPool
 
-    private val sounds = mutableMapOf<String, Int>()
+    private var liquidSoundId = 0
+    private var liquidStreamId = 0
+    private var liquidLoaded = false
 
     init {
-        load(context, "liquid_pouring", R.raw.liquid_pouring)
-        load(context, "glass_fill", R.raw.glass_fill)
-        load(context, "bubble_pop", R.raw.bubble_pop)
-        load(context, "powder_falling", R.raw.powder_falling)
-        load(context, "energy_effect", R.raw.energy_effect)
+        val audioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_GAME)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+
+        soundPool = SoundPool.Builder()
+            .setMaxStreams(4)
+            .setAudioAttributes(audioAttributes)
+            .build()
+
+        liquidSoundId = soundPool.load(
+            context.applicationContext,
+            R.raw.liquid_pouring,
+            1
+        )
+
+        soundPool.setOnLoadCompleteListener { _, sampleId, status ->
+            if (sampleId == liquidSoundId && status == 0) {
+                liquidLoaded = true
+            }
+        }
     }
 
-    private fun load(
-        context: Context,
-        name: String,
-        resource: Int
-    ) {
-        sounds[name] = soundPool.load(context, resource, 1)
-    }
+    // Comienza el sonido continuo del líquido.
+    fun startLiquidSound() {
+        if (!liquidLoaded) return
+        if (liquidStreamId != 0) return
 
-    fun play(name: String, loop: Boolean = false) {
-        val soundId = sounds[name] ?: return
-
-        soundPool.play(
-            soundId,
+        liquidStreamId = soundPool.play(
+            liquidSoundId,
             1f,
             1f,
             1,
-            if (loop) -1 else 0,
+            -1,
             1f
         )
     }
 
-    fun stop(streamId: Int) {
-        soundPool.stop(streamId)
+    // Corta inmediatamente el sonido al soltar el embudo.
+    fun stopLiquidSound() {
+        if (liquidStreamId != 0) {
+            soundPool.stop(liquidStreamId)
+            liquidStreamId = 0
+        }
     }
 
     fun release() {
+        stopLiquidSound()
         soundPool.release()
-        sounds.clear()
     }
 }
