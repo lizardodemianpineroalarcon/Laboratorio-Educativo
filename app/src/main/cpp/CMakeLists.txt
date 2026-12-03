@@ -6,6 +6,7 @@ add_library(
     laboratorio
     SHARED
     native-lib.cpp
+    bottle_renderer.cpp
 )
 
 find_library(
@@ -13,7 +14,13 @@ find_library(
     log
 )
 
+find_library(
+    GLES-lib
+    GLESv2
+)
+
 target_link_libraries(
     laboratorio
     ${log-lib}
+    ${GLES-lib}
 )
