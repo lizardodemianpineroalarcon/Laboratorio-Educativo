@@ -1,0 +1,31 @@
+
+{
+  "reactions": [
+    {
+      "id": "bicarbonate_acetic_acid",
+      "reactants": [
+        "sodium_bicarbonate",
+        "acetic_acid"
+      ],
+      "products": [
+        "sodium_acetate",
+        "water",
+        "carbon_dioxide"
+      ],
+      "visual": "foam",
+      "description": "Se representa la formación de burbujas de dióxido de carbono y espuma.",
+      "conditions": {
+        "temperature": "ambient"
+      },
+      "educational": true
+    }
+  ],
+  "default_result": {
+    "visual": "no_reaction",
+    "description": "No hay una reacción validada para esta combinación y sus condiciones."
+  },
+  "safety": {
+    "dangerous_reactions": "abstract_visualization_only",
+    "real_world_instructions": false
+  }
+}
