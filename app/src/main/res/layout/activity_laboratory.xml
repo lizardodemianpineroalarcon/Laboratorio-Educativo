@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/screen_padding">
+        android:padding="16dp">
 
         <TextView
             android:layout_width="match_parent"
@@ -26,15 +26,16 @@
             android:layout_height="wrap_content"
             android:text="@string/select_bottle"
             android:textColor="@color/text_secondary"
-            android:textSize="14sp"
-            android:gravity="center"
-            android:padding="6dp" />
+            android:textSize="15sp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center">
+            android:gravity="center"
+            android:weightSum="3">
 
             <Button
                 android:id="@+id/button_test_tube"
@@ -56,58 +57,109 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/beaker" />
-        </LinearLayout>
 
-        <FrameLayout
-            android:id="@+id/bottle_container"
-            android:layout_width="match_parent"
-            android:layout_height="340dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/lab_panel_background" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/selected_substance_size"
+            android:text="Simulación 3D"
             android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            android:paddingTop="12dp" />
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="12dp" />
 
-        <SeekBar
-            android:id="@+id/atom_size_slider"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="100"
-            android:progress="50" />
+            android:layout_height="360dp"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:background="@drawable/lab_panel_background"
+            android:padding="8dp">
 
-        <Switch
-            android:id="@+id/heating_switch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/heating"
-            android:textColor="@color/text_primary"
-            android:padding="8dp" />
+            <FrameLayout
+                android:id="@+id/bottle_container"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1">
 
-        <Button
-            android:id="@+id/button_substances"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/open_substances" />
+            </FrameLayout>
 
-        <Button
-            android:id="@+id/button_molecules"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/open_molecules" />
+            <LinearLayout
+                android:layout_width="64dp"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="4dp">
+
+                <Button
+                    android:id="@+id/button_trash"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:text="🗑️"
+                    android:textSize="22sp"
+                    android:contentDescription="Vaciar mezcla" />
+
+                <Space
+                    android:layout_width="1dp"
+                    android:layout_height="12dp" />
+
+                <Button
+                    android:id="@+id/button_heating"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:text="🔥"
+                    android:textSize="22sp"
+                    android:contentDescription="Calentamiento simulado" />
+
+                <Space
+                    android:layout_width="1dp"
+                    android:layout_height="20dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tamaño"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
+
+                <SeekBar
+                    android:id="@+id/atom_size_slider"
+                    android:layout_width="110dp"
+                    android:layout_height="40dp"
+                    android:rotation="-90"
+                    android:max="100"
+                    android:progress="50" />
+
+            </LinearLayout>
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/temperature_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/temperature_initial"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
             android:gravity="center"
-            android:padding="10dp" />
+            android:padding="12dp" />
+
+        <Button
+            android:id="@+id/button_substances"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/open_substances"
+            android:layout_marginTop="12dp" />
+
+        <Button
+            android:id="@+id/button_molecules"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/open_molecules"
+            android:layout_marginTop="8dp" />
 
     </LinearLayout>
+
 </ScrollView>
