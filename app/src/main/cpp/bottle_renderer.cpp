@@ -6,6 +6,9 @@
 
 namespace {
 
+constexpr float PI = 3.14159265359f;
+constexpr int SEGMENTS = 64;
+
 const char* vertexShaderSource = R"(
 attribute vec3 aPosition;
 
@@ -37,11 +40,7 @@ GLuint compileShader(GLenum type, const char* source) {
 
     GLint success = GL_FALSE;
 
-    glGetShaderiv(
-        shader,
-        GL_COMPILE_STATUS,
-        &success
-    );
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
 
     if (!success) {
         glDeleteShader(shader);
@@ -170,6 +169,7 @@ void BottleRenderer::createShader() {
 
     matrixLocation =
         glGetUniformLocation(program, "uMVP");
+
     pointSizeLocation =
         glGetUniformLocation(program, "uPointSize");
 }
@@ -225,7 +225,6 @@ void BottleRenderer::addSubstance(
         return;
     }
 
-    // Evita que la simulación crezca indefinidamente.
     if (substanceNames.size() >= 500) {
         return;
     }
@@ -262,55 +261,64 @@ void BottleRenderer::createMesh() {
 
     vertices.clear();
 
-    const int segments = 64;
-
     std::vector<float> profile;
 
+    // TUBO DE ENSAYO
     if (type == TEST_TUBE) {
 
         profile = {
-            0.20f, -0.75f,
-            0.22f, -0.68f,
-            0.22f, 0.65f,
-            0.20f, 0.72f
+            0.00f, -0.78f,
+            0.08f, -0.77f,
+            0.15f, -0.73f,
+            0.20f, -0.65f,
+            0.21f, -0.55f,
+            0.21f, 0.65f,
+            0.20f, 0.73f
         };
-
     }
+
+    // MATRAZ ERLENMEYER
     else if (type == ERLENMEYER) {
 
         profile = {
-            0.52f, -0.70f,
-            0.62f, -0.55f,
-            0.48f, -0.35f,
-            0.18f, 0.30f,
-            0.16f, 0.70f
+            0.00f, -0.75f,
+            0.25f, -0.75f,
+            0.43f, -0.72f,
+            0.55f, -0.60f,
+            0.60f, -0.43f,
+            0.52f, -0.22f,
+            0.30f, 0.18f,
+            0.17f, 0.43f,
+            0.16f, 0.70f,
+            0.17f, 0.75f
         };
-
     }
+
+    // VASO GRADUADO ANCHO
     else {
 
         profile = {
-            0.58f, -0.70f,
-            0.60f, 0.70f
+            0.00f, -0.72f,
+            0.38f, -0.72f,
+            0.52f, -0.70f,
+            0.55f, -0.62f,
+            0.60f, 0.63f,
+            0.61f, 0.72f
         };
     }
 
-    // Construcción de anillos del recipiente.
-    // Cada anillo se dibuja individualmente.
+    const size_t ringCount = profile.size() / 2;
 
-    for (
-        size_t i = 0;
-        i + 1 < profile.size();
-        i += 2
-    ) {
+    // 1. CREAR LOS ANILLOS
+    for (size_t i = 0; i < ringCount; i++) {
 
-        float radius = profile[i];
-        float y = profile[i + 1];
+        float radius = profile[i * 2];
+        float y = profile[i * 2 + 1];
 
-        for (int j = 0; j < segments; j++) {
+        for (int j = 0; j < SEGMENTS; j++) {
 
             float angle =
-                6.2831853f * j / segments;
+                2.0f * PI * j / SEGMENTS;
 
             vertices.push_back(
                 radius * std::cos(angle)
@@ -321,6 +329,36 @@ void BottleRenderer::createMesh() {
             vertices.push_back(
                 radius * std::sin(angle)
             );
+        }
+    }
+
+    // 2. CREAR LAS CONEXIONES LATERALES
+    for (size_t i = 0; i + 1 < ringCount; i++) {
+
+        float r1 = profile[i * 2];
+        float y1 = profile[i * 2 + 1];
+
+        float r2 = profile[(i + 1) * 2];
+        float y2 = profile[(i + 1) * 2 + 1];
+
+        for (int j = 0; j < SEGMENTS; j++) {
+
+            float angle =
+                2.0f * PI * j / SEGMENTS;
+
+            float x1 = r1 * std::cos(angle);
+            float z1 = r1 * std::sin(angle);
+
+            float x2 = r2 * std::cos(angle);
+            float z2 = r2 * std::sin(angle);
+
+            vertices.push_back(x1);
+            vertices.push_back(y1);
+            vertices.push_back(z1);
+
+            vertices.push_back(x2);
+            vertices.push_back(y2);
+            vertices.push_back(z2);
         }
     }
 }
@@ -375,8 +413,7 @@ void BottleRenderer::renderParticles(
             1.0f
         );
 
-    }
-    else {
+    } else {
 
         glUniform4f(
             colorLocation,
@@ -410,10 +447,6 @@ void BottleRenderer::renderParticles(
 
 void BottleRenderer::render() {
 
-    if (!program || vertices.empty()) {
-        return;
-    }
-
     glClearColor(
         0.035f,
         0.045f,
@@ -425,6 +458,10 @@ void BottleRenderer::render() {
         GL_COLOR_BUFFER_BIT |
         GL_DEPTH_BUFFER_BIT
     );
+
+    if (!program || vertices.empty()) {
+        return;
+    }
 
     glUseProgram(program);
 
@@ -459,8 +496,7 @@ void BottleRenderer::render() {
 
     if (aspect > 1.0f) {
         projection[0] /= aspect;
-    }
-    else {
+    } else {
         projection[5] *= aspect;
     }
 
@@ -490,7 +526,6 @@ void BottleRenderer::render() {
         vertices.data()
     );
 
-    // Dibujar anillos del recipiente.
     glLineWidth(2.0f);
 
     glUniform4f(
@@ -498,31 +533,47 @@ void BottleRenderer::render() {
         0.75f,
         0.90f,
         1.0f,
-        0.85f
+        0.90f
     );
 
-    const GLsizei segments = 64;
-
     const GLsizei ringCount =
-        static_cast<GLsizei>(
-            vertices.size() / 3 / segments
-        );
+        (type == TEST_TUBE) ? 7 :
+        (type == ERLENMEYER) ? 10 : 6;
 
-    glDepthMask(GL_FALSE);
+    const GLsizei ringVertexCount =
+        ringCount * SEGMENTS;
 
+    // DIBUJAR LOS ANILLOS
     for (GLsizei i = 0; i < ringCount; i++) {
 
         glDrawArrays(
             GL_LINE_LOOP,
-            i * segments,
-            segments
+            i * SEGMENTS,
+            SEGMENTS
         );
     }
 
-    // Dibujar partículas.
+    // DIBUJAR LAS PAREDES LATERALES
+    const GLsizei sideVertexCount =
+        static_cast<GLsizei>(vertices.size() / 3)
+        - ringVertexCount;
+
+    glUniform4f(
+        colorLocation,
+        0.65f,
+        0.85f,
+        1.0f,
+        0.85f
+    );
+
+    glDrawArrays(
+        GL_LINES,
+        ringVertexCount,
+        sideVertexCount
+    );
+
+    // DIBUJAR LAS PARTÍCULAS
     renderParticles(mvp);
 
     glDisableVertexAttribArray(positionLocation);
-
-    glDepthMask(GL_TRUE);
 }
