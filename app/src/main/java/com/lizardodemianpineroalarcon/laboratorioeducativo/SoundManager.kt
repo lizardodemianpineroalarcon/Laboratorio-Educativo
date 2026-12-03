@@ -1,3 +1,4 @@
+
 package com.lizardodemianpineroalarcon.laboratorioeducativo
 
 import android.content.Context
@@ -6,61 +7,106 @@ import android.media.SoundPool
 
 class SoundManager(context: Context) {
 
+    private val appContext = context.applicationContext
+
     private val soundPool: SoundPool
 
-    private var liquidSoundId = 0
-    private var liquidStreamId = 0
-    private var liquidLoaded = false
+    private val sampleIds = mutableMapOf<String, Int>()
+    private val loadedSamples = mutableSetOf<String>()
+    private val activeLoops = mutableMapOf<String, Int>()
+
+    private val soundNames = listOf(
+        "liquid_pouring",
+        "glass_fill",
+        "bubble_pop",
+        "powder_falling",
+        "energy_effect"
+    )
 
     init {
-        val audioAttributes = AudioAttributes.Builder()
+        val attributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_GAME)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
 
         soundPool = SoundPool.Builder()
-            .setMaxStreams(4)
-            .setAudioAttributes(audioAttributes)
+            .setMaxStreams(6)
+            .setAudioAttributes(attributes)
             .build()
 
-        liquidSoundId = soundPool.load(
-            context.applicationContext,
-            R.raw.liquid_pouring,
-            1
-        )
-
         soundPool.setOnLoadCompleteListener { _, sampleId, status ->
-            if (sampleId == liquidSoundId && status == 0) {
-                liquidLoaded = true
+            if (status == 0) {
+                val name = sampleIds.entries
+                    .firstOrNull { it.value == sampleId }
+                    ?.key
+
+                if (name != null) {
+                    loadedSamples.add(name)
+                }
+            }
+        }
+
+        soundNames.forEach { name ->
+            val resourceId = appContext.resources.getIdentifier(
+                name,
+                "raw",
+                appContext.packageName
+            )
+
+            if (resourceId != 0) {
+                sampleIds[name] = soundPool.load(
+                    appContext,
+                    resourceId,
+                    1
+                )
             }
         }
     }
 
-    // Comienza el sonido continuo del líquido.
-    fun startLiquidSound() {
-        if (!liquidLoaded) return
-        if (liquidStreamId != 0) return
+    // Reproduce un sonido una sola vez.
+    fun play(name: String) {
+        val id = sampleIds[name] ?: return
+        if (name !in loadedSamples) return
 
-        liquidStreamId = soundPool.play(
-            liquidSoundId,
-            1f,
-            1f,
-            1,
-            -1,
-            1f
-        )
+        soundPool.play(id, 1f, 1f, 1, 0, 1f)
     }
 
-    // Corta inmediatamente el sonido al soltar el embudo.
-    fun stopLiquidSound() {
-        if (liquidStreamId != 0) {
-            soundPool.stop(liquidStreamId)
-            liquidStreamId = 0
+    // Reproduce continuamente mientras se mantenga activo.
+    fun startLoop(name: String) {
+        if (name in activeLoops) return
+        if (name !in loadedSamples) return
+
+        val id = sampleIds[name] ?: return
+
+        val streamId = soundPool.play(
+            id, 1f, 1f, 1, -1, 1f
+        )
+
+        if (streamId != 0) {
+            activeLoops[name] = streamId
         }
     }
 
+    // Detiene únicamente el sonido indicado.
+    fun stopLoop(name: String) {
+        val streamId = activeLoops.remove(name) ?: return
+        soundPool.stop(streamId)
+    }
+
+    fun startLiquidSound() {
+        startLoop("liquid_pouring")
+    }
+
+    fun stopLiquidSound() {
+        stopLoop("liquid_pouring")
+    }
+
     fun release() {
-        stopLiquidSound()
+        activeLoops.values.forEach { streamId ->
+            soundPool.stop(streamId)
+        }
+
+        activeLoops.clear()
         soundPool.release()
     }
 }
