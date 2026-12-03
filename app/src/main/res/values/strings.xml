@@ -1,4 +1,14 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Laboratorio Educativo</string>
+    <string name="lab_title">Laboratorio Educativo</string>
+    <string name="select_bottle">Selecciona un recipiente</string>
+    <string name="test_tube">Tubo de ensayo</string>
+    <string name="erlenmeyer">Matraz Erlenmeyer</string>
+    <string name="beaker">Vaso de precipitados</string>
+    <string name="temperature_initial">Temperatura: 25 °C</string>
+    <string name="open_substances">Átomos y sustancias</string>
+    <string name="open_molecules">Moléculas</string>
+    <string name="substance_catalog">Catálogo de sustancias</string>
+    <string name="search_substance">Buscar sustancia</string>
 </resources>
