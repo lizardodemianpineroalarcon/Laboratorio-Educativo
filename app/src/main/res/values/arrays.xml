@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="substance_categories">
+        <item>Todos</item>
+        <item>Átomos</item>
+        <item>Ácidos</item>
+        <item>Polvos</item>
+        <item>Ingredientes</item>
+        <item>Agua</item>
+        <item>Tóxicos</item>
+    </string-array>
+</resources>
