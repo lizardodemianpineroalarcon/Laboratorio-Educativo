@@ -22,7 +22,7 @@ class LaboratoryActivity : Activity() {
     private var heating = false
     private var particleSize = 50
 
-    private val background = Color.rgb(16, 24, 39)
+    private val labBackground = Color.rgb(16, 24, 39)
     private val panel = Color.rgb(30, 43, 62)
     private val accent = Color.rgb(45, 130, 180)
     private val white = Color.WHITE
@@ -33,7 +33,7 @@ class LaboratoryActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(10), dp(10), dp(10), dp(10))
-            setBackgroundColor(background)
+            setBackgroundColor(labBackground)
         }
 
         val title = TextView(this).apply {
