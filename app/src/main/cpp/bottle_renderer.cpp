@@ -13,6 +13,7 @@ uniform mat4 uMVP;
 
 void main() {
     gl_Position = uMVP * vec4(aPosition, 1.0);
+    gl_PointSize = 6.0;
 }
 )";
 
@@ -27,13 +28,19 @@ void main() {
 )";
 
 GLuint compileShader(GLenum type, const char* source) {
+
     GLuint shader = glCreateShader(type);
 
     glShaderSource(shader, 1, &source, nullptr);
     glCompileShader(shader);
 
     GLint success = GL_FALSE;
-    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+
+    glGetShaderiv(
+        shader,
+        GL_COMPILE_STATUS,
+        &success
+    );
 
     if (!success) {
         glDeleteShader(shader);
@@ -48,11 +55,15 @@ void multiplyMatrix(
     const float* b,
     float* result
 ) {
+
     for (int row = 0; row < 4; row++) {
+
         for (int column = 0; column < 4; column++) {
+
             result[column * 4 + row] = 0.0f;
 
             for (int k = 0; k < 4; k++) {
+
                 result[column * 4 + row] +=
                     a[k * 4 + row] *
                     b[column * 4 + k];
@@ -72,20 +83,28 @@ BottleRenderer::BottleRenderer()
       height(1),
       type(TEST_TUBE),
       rotationX(0.0f),
-      rotationY(0.0f) {
+      rotationY(0.0f),
+      particleSize(50.0f),
+      heating(false) {
 }
 
 void BottleRenderer::initialize() {
+
     glEnable(GL_DEPTH_TEST);
 
     glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glBlendFunc(
+        GL_SRC_ALPHA,
+        GL_ONE_MINUS_SRC_ALPHA
+    );
 
     createShader();
     createMesh();
 }
 
 void BottleRenderer::createShader() {
+
     GLuint vertex = compileShader(
         GL_VERTEX_SHADER,
         vertexShaderSource
@@ -97,8 +116,10 @@ void BottleRenderer::createShader() {
     );
 
     if (!vertex || !fragment) {
+
         if (vertex) glDeleteShader(vertex);
         if (fragment) glDeleteShader(fragment);
+
         return;
     }
 
@@ -112,7 +133,11 @@ void BottleRenderer::createShader() {
     glAttachShader(program, vertex);
     glAttachShader(program, fragment);
 
-    glBindAttribLocation(program, 0, "aPosition");
+    glBindAttribLocation(
+        program,
+        0,
+        "aPosition"
+    );
 
     glLinkProgram(program);
 
@@ -120,11 +145,18 @@ void BottleRenderer::createShader() {
     glDeleteShader(fragment);
 
     GLint success = GL_FALSE;
-    glGetProgramiv(program, GL_LINK_STATUS, &success);
+
+    glGetProgramiv(
+        program,
+        GL_LINK_STATUS,
+        &success
+    );
 
     if (!success) {
+
         glDeleteProgram(program);
         program = 0;
+
         return;
     }
 
@@ -139,6 +171,7 @@ void BottleRenderer::createShader() {
 }
 
 void BottleRenderer::resize(int w, int h) {
+
     width = std::max(1, w);
     height = std::max(1, h);
 
@@ -146,6 +179,7 @@ void BottleRenderer::resize(int w, int h) {
 }
 
 void BottleRenderer::rotate(float dx, float dy) {
+
     rotationY += dx * 0.5f;
     rotationX += dy * 0.5f;
 
@@ -156,6 +190,7 @@ void BottleRenderer::rotate(float dx, float dy) {
 }
 
 void BottleRenderer::setBottleType(int bottleType) {
+
     if (bottleType >= TEST_TUBE &&
         bottleType <= BEAKER) {
 
@@ -164,7 +199,63 @@ void BottleRenderer::setBottleType(int bottleType) {
     }
 }
 
+void BottleRenderer::setParticleSize(float size) {
+
+    particleSize = std::max(
+        0.0f,
+        std::min(100.0f, size)
+    );
+}
+
+void BottleRenderer::setHeating(bool enabled) {
+
+    heating = enabled;
+}
+
+void BottleRenderer::addSubstance(
+    const std::string& category,
+    const std::string& substance
+) {
+
+    if (substance.empty()) {
+        return;
+    }
+
+    // Evita que la simulación crezca indefinidamente.
+    if (substanceNames.size() >= 500) {
+        return;
+    }
+
+    substanceCategories.push_back(category);
+    substanceNames.push_back(substance);
+}
+
+void BottleRenderer::removeContent(float amount) {
+
+    if (amount <= 0.0f || substanceNames.empty()) {
+        return;
+    }
+
+    size_t removeCount = static_cast<size_t>(
+        std::ceil(amount)
+    );
+
+    removeCount = std::min(
+        removeCount,
+        substanceNames.size()
+    );
+
+    while (removeCount > 0) {
+
+        substanceNames.pop_back();
+        substanceCategories.pop_back();
+
+        removeCount--;
+    }
+}
+
 void BottleRenderer::createMesh() {
+
     vertices.clear();
 
     const int segments = 64;
@@ -172,37 +263,48 @@ void BottleRenderer::createMesh() {
     std::vector<float> profile;
 
     if (type == TEST_TUBE) {
+
         profile = {
-            {0.20f}, {-0.75f},
-            {0.22f}, {-0.65f},
-            {0.22f}, {0.65f},
-            {0.20f}, {0.72f}
+            0.20f, -0.75f,
+            0.22f, -0.68f,
+            0.22f, 0.65f,
+            0.20f, 0.72f
         };
+
     }
     else if (type == ERLENMEYER) {
+
         profile = {
-            0.55f, -0.70f,
+            0.52f, -0.70f,
             0.62f, -0.55f,
+            0.48f, -0.35f,
             0.18f, 0.30f,
             0.16f, 0.70f
         };
+
     }
     else {
+
         profile = {
-            0.60f, -0.70f,
+            0.58f, -0.70f,
             0.60f, 0.70f
         };
     }
 
-    // Perfil básico para el futuro modelado de vidrio.
-    // La geometría definitiva de las paredes huecas
-    // se añadirá en la siguiente etapa.
+    // Construcción de anillos del recipiente.
+    // Cada anillo se dibuja individualmente.
 
-    for (size_t i = 0; i + 1 < profile.size(); i += 2) {
+    for (
+        size_t i = 0;
+        i + 1 < profile.size();
+        i += 2
+    ) {
+
         float radius = profile[i];
         float y = profile[i + 1];
 
-        for (int j = 0; j <= segments; j++) {
+        for (int j = 0; j < segments; j++) {
+
             float angle =
                 6.2831853f * j / segments;
 
@@ -219,8 +321,93 @@ void BottleRenderer::createMesh() {
     }
 }
 
+void BottleRenderer::renderParticles(
+    const float* mvp
+) {
+
+    if (substanceNames.empty()) {
+        return;
+    }
+
+    particleVertices.clear();
+
+    const size_t count = substanceNames.size();
+
+    for (size_t i = 0; i < count; i++) {
+
+        float angle =
+            static_cast<float>(i) * 2.3999632f;
+
+        float radius =
+            0.08f + 0.025f *
+            static_cast<float>(i % 7);
+
+        float x = radius * std::cos(angle);
+        float z = radius * std::sin(angle);
+
+        float y =
+            -0.55f +
+            0.12f * static_cast<float>(i % 8);
+
+        particleVertices.push_back(x);
+        particleVertices.push_back(y);
+        particleVertices.push_back(z);
+    }
+
+    glUniformMatrix4fv(
+        matrixLocation,
+        1,
+        GL_FALSE,
+        mvp
+    );
+
+    if (heating) {
+
+        glUniform4f(
+            colorLocation,
+            1.0f,
+            0.35f,
+            0.12f,
+            1.0f
+        );
+
+    }
+    else {
+
+        glUniform4f(
+            colorLocation,
+            0.25f,
+            0.85f,
+            1.0f,
+            1.0f
+        );
+    }
+
+    glPointSize(
+        2.0f + particleSize * 0.08f
+    );
+
+    glVertexAttribPointer(
+        positionLocation,
+        3,
+        GL_FLOAT,
+        GL_FALSE,
+        0,
+        particleVertices.data()
+    );
+
+    glDrawArrays(
+        GL_POINTS,
+        0,
+        static_cast<GLsizei>(count)
+    );
+}
+
 void BottleRenderer::render() {
-    if (!program || vertices.empty()) return;
+
+    if (!program || vertices.empty()) {
+        return;
+    }
 
     glClearColor(
         0.035f,
@@ -250,6 +437,7 @@ void BottleRenderer::render() {
     float sy = std::sin(angleY);
 
     float rotationMatrix[16] = {
+
         cy, sx * sy, -cx * sy, 0.0f,
         0.0f, cx, sx, 0.0f,
         sy, -sx * cy, cx * cy, 0.0f,
@@ -257,6 +445,7 @@ void BottleRenderer::render() {
     };
 
     float projection[16] = {
+
         1.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 1.0f, 0.0f, 0.0f,
         0.0f, 0.0f, -1.02f, -1.0f,
@@ -265,7 +454,8 @@ void BottleRenderer::render() {
 
     if (aspect > 1.0f) {
         projection[0] /= aspect;
-    } else {
+    }
+    else {
         projection[5] *= aspect;
     }
 
@@ -284,22 +474,6 @@ void BottleRenderer::render() {
         mvp
     );
 
-    glEnable(GL_BLEND);
-    glBlendFunc(
-        GL_SRC_ALPHA,
-        GL_ONE_MINUS_SRC_ALPHA
-    );
-
-    glDepthMask(GL_FALSE);
-
-    glUniform4f(
-        colorLocation,
-        0.70f,
-        0.88f,
-        1.0f,
-        0.16f
-    );
-
     glEnableVertexAttribArray(positionLocation);
 
     glVertexAttribPointer(
@@ -311,27 +485,37 @@ void BottleRenderer::render() {
         vertices.data()
     );
 
-    // Superficie translúcida de prototipo.
-    glDrawArrays(
-        GL_TRIANGLE_STRIP,
-        0,
-        static_cast<GLsizei>(vertices.size() / 3)
-    );
+    // Dibujar anillos del recipiente.
+    glLineWidth(2.0f);
 
-    // Contorno brillante.
     glUniform4f(
         colorLocation,
-        0.85f,
-        0.95f,
+        0.75f,
+        0.90f,
         1.0f,
-        0.75f
+        0.85f
     );
 
-    glDrawArrays(
-        GL_LINE_STRIP,
-        0,
-        static_cast<GLsizei>(vertices.size() / 3)
-    );
+    const GLsizei segments = 64;
+
+    const GLsizei ringCount =
+        static_cast<GLsizei>(
+            vertices.size() / 3 / segments
+        );
+
+    glDepthMask(GL_FALSE);
+
+    for (GLsizei i = 0; i < ringCount; i++) {
+
+        glDrawArrays(
+            GL_LINE_LOOP,
+            i * segments,
+            segments
+        );
+    }
+
+    // Dibujar partículas.
+    renderParticles(mvp);
 
     glDisableVertexAttribArray(positionLocation);
 
