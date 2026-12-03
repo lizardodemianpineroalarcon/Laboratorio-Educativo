@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <color name="panel_border">#667C91A8</color>
     <color name="text_primary">#FFFFFFFF</color>
     <color name="text_secondary">#FFB8C7D6</color>
 
     <color name="lab_pink">#FFFF69B4</color>
     <color name="lab_background">#FF101827</color>
+
+    <color name="panel_background">#FF1B293B</color>
+    <color name="lab_white">#FFFFFFFF</color>
+    <color name="lab_cyan">#FF42D9F5</color>
+
 </resources>
