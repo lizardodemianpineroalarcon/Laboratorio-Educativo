@@ -12,9 +12,7 @@ enum BottleType {
 };
 
 class BottleRenderer {
-
 public:
-
     BottleRenderer();
 
     void initialize();
@@ -24,23 +22,17 @@ public:
     void rotate(float deltaX, float deltaY);
     void setBottleType(int type);
 
-    // Control de partículas
     void setParticleSize(float size);
-
-    // Calentamiento educativo simulado
     void setHeating(bool enabled);
 
-    // Añadir sustancias
     void addSubstance(
         const std::string& category,
         const std::string& substance
     );
 
-    // Retirar contenido
     void removeContent(float amount);
 
 private:
-
     void createShader();
     void createMesh();
     void renderParticles(const float* mvp);
@@ -50,6 +42,7 @@ private:
     GLint positionLocation;
     GLint colorLocation;
     GLint matrixLocation;
+    GLint pointSizeLocation;
 
     int width;
     int height;
@@ -62,10 +55,8 @@ private:
     bool heating;
 
     std::vector<GLfloat> vertices;
-
     std::vector<std::string> substanceNames;
     std::vector<std::string> substanceCategories;
-
     std::vector<GLfloat> particleVertices;
 };
 
