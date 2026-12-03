@@ -1,195 +1,304 @@
 #include "bottle_renderer.h"
-#include <cmath>
 
-static const float PI = 3.14159265f;
+#include <cmath>
+#include <algorithm>
+#include <cstddef>
+
+namespace {
+
+const char* vertexShaderSource = R"(
+attribute vec3 aPosition;
+
+uniform mat4 uMVP;
+
+void main() {
+    gl_Position = uMVP * vec4(aPosition, 1.0);
+}
+)";
+
+const char* fragmentShaderSource = R"(
+precision mediump float;
+
+uniform vec4 uColor;
+
+void main() {
+    gl_FragColor = uColor;
+}
+)";
+
+GLuint compileShader(GLenum type, const char* source) {
+    GLuint shader = glCreateShader(type);
+
+    glShaderSource(shader, 1, &source, nullptr);
+    glCompileShader(shader);
+
+    GLint success = GL_FALSE;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+
+    if (!success) {
+        glDeleteShader(shader);
+        return 0;
+    }
+
+    return shader;
+}
+
+void multiplyMatrix(
+    const float* a,
+    const float* b,
+    float* result
+) {
+    for (int row = 0; row < 4; row++) {
+        for (int column = 0; column < 4; column++) {
+            result[column * 4 + row] = 0.0f;
+
+            for (int k = 0; k < 4; k++) {
+                result[column * 4 + row] +=
+                    a[k * 4 + row] *
+                    b[column * 4 + k];
+            }
+        }
+    }
+}
+
+}
 
 BottleRenderer::BottleRenderer()
     : program(0),
       positionLocation(-1),
       colorLocation(-1),
+      matrixLocation(-1),
       width(1),
       height(1),
       type(TEST_TUBE),
-      rotationX(0),
-      rotationY(0) {
+      rotationX(0.0f),
+      rotationY(0.0f) {
 }
 
 void BottleRenderer::initialize() {
     glEnable(GL_DEPTH_TEST);
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
     createShader();
     createMesh();
 }
 
-void BottleRenderer::resize(int w, int h) {
-    width = w > 0 ? w : 1;
-    height = h > 0 ? h : 1;
-    glViewport(0, 0, width, height);
-}
-
-void BottleRenderer::rotate(float dx, float dy) {
-    rotationY += dx * 0.01f;
-    rotationX += dy * 0.01f;
-
-    if (rotationX > 1.4f) rotationX = 1.4f;
-    if (rotationX < -1.4f) rotationX = -1.4f;
-}
-
-void BottleRenderer::setBottleType(int value) {
-    if (value < 0 || value > 2) return;
-    type = value;
-    createMesh();
-}
-
 void BottleRenderer::createShader() {
-    const char* vs =
-        "attribute vec3 aPosition;"
-        "void main(){"
-        "gl_Position=vec4(aPosition,1.0);"
-        "}";
+    GLuint vertex = compileShader(
+        GL_VERTEX_SHADER,
+        vertexShaderSource
+    );
 
-    const char* fs =
-        "precision mediump float;"
-        "uniform vec4 uColor;"
-        "void main(){"
-        "gl_FragColor=uColor;"
-        "}";
+    GLuint fragment = compileShader(
+        GL_FRAGMENT_SHADER,
+        fragmentShaderSource
+    );
 
-    GLuint vertex = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertex, 1, &vs, nullptr);
-    glCompileShader(vertex);
+    if (!vertex || !fragment) {
+        if (vertex) glDeleteShader(vertex);
+        if (fragment) glDeleteShader(fragment);
+        return;
+    }
 
-    GLuint fragment = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragment, 1, &fs, nullptr);
-    glCompileShader(fragment);
+    if (program) {
+        glDeleteProgram(program);
+        program = 0;
+    }
 
     program = glCreateProgram();
+
     glAttachShader(program, vertex);
     glAttachShader(program, fragment);
+
     glBindAttribLocation(program, 0, "aPosition");
+
     glLinkProgram(program);
 
     glDeleteShader(vertex);
     glDeleteShader(fragment);
 
-    positionLocation = 0;
-    colorLocation = glGetUniformLocation(program, "uColor");
+    GLint success = GL_FALSE;
+    glGetProgramiv(program, GL_LINK_STATUS, &success);
+
+    if (!success) {
+        glDeleteProgram(program);
+        program = 0;
+        return;
+    }
+
+    positionLocation =
+        glGetAttribLocation(program, "aPosition");
+
+    colorLocation =
+        glGetUniformLocation(program, "uColor");
+
+    matrixLocation =
+        glGetUniformLocation(program, "uMVP");
+}
+
+void BottleRenderer::resize(int w, int h) {
+    width = std::max(1, w);
+    height = std::max(1, h);
+
+    glViewport(0, 0, width, height);
+}
+
+void BottleRenderer::rotate(float dx, float dy) {
+    rotationY += dx * 0.5f;
+    rotationX += dy * 0.5f;
+
+    rotationX = std::max(
+        -85.0f,
+        std::min(85.0f, rotationX)
+    );
+}
+
+void BottleRenderer::setBottleType(int bottleType) {
+    if (bottleType >= TEST_TUBE &&
+        bottleType <= BEAKER) {
+
+        type = bottleType;
+        createMesh();
+    }
 }
 
 void BottleRenderer::createMesh() {
     vertices.clear();
 
-    struct Point {
-        float y;
-        float radius;
-    };
+    const int segments = 64;
 
-    std::vector<Point> profile;
+    std::vector<float> profile;
 
     if (type == TEST_TUBE) {
         profile = {
-            {-0.90f, 0.00f},
-            {-0.85f, 0.15f},
-            {-0.72f, 0.19f},
-            { 0.82f, 0.19f},
-            { 0.90f, 0.21f}
+            {0.20f}, {-0.75f},
+            {0.22f}, {-0.65f},
+            {0.22f}, {0.65f},
+            {0.20f}, {0.72f}
         };
-    } else if (type == ERLENMEYER) {
+    }
+    else if (type == ERLENMEYER) {
         profile = {
-            {-0.90f, 0.00f},
-            {-0.85f, 0.35f},
-            {-0.55f, 0.57f},
-            {-0.20f, 0.55f},
-            { 0.45f, 0.19f},
-            { 0.85f, 0.19f},
-            { 0.90f, 0.21f}
+            0.55f, -0.70f,
+            0.62f, -0.55f,
+            0.18f, 0.30f,
+            0.16f, 0.70f
         };
-    } else {
+    }
+    else {
         profile = {
-            {-0.90f, 0.00f},
-            {-0.90f, 0.48f},
-            {-0.82f, 0.52f},
-            { 0.70f, 0.62f},
-            { 0.83f, 0.65f},
-            { 0.90f, 0.65f}
+            0.60f, -0.70f,
+            0.60f, 0.70f
         };
     }
 
-    const int segments = 48;
+    // Perfil básico para el futuro modelado de vidrio.
+    // La geometría definitiva de las paredes huecas
+    // se añadirá en la siguiente etapa.
 
-    for (size_t j = 0; j + 1 < profile.size(); j++) {
-        for (int i = 0; i < segments; i++) {
-            float a = 2.0f * PI * i / segments;
-            float b = 2.0f * PI * (i + 1) / segments;
+    for (size_t i = 0; i + 1 < profile.size(); i += 2) {
+        float radius = profile[i];
+        float y = profile[i + 1];
 
-            float x1 = profile[j].radius * cosf(a);
-            float z1 = profile[j].radius * sinf(a);
-            float x2 = profile[j].radius * cosf(b);
-            float z2 = profile[j].radius * sinf(b);
+        for (int j = 0; j <= segments; j++) {
+            float angle =
+                6.2831853f * j / segments;
 
-            float x3 = profile[j + 1].radius * cosf(a);
-            float z3 = profile[j + 1].radius * sinf(a);
-            float x4 = profile[j + 1].radius * cosf(b);
-            float z4 = profile[j + 1].radius * sinf(b);
+            vertices.push_back(
+                radius * std::cos(angle)
+            );
 
-            float points[] = {
-                x1, profile[j].y, z1,
-                x2, profile[j].y, z2,
-                x3, profile[j + 1].y, z3,
+            vertices.push_back(y);
 
-                x2, profile[j].y, z2,
-                x4, profile[j + 1].y, z4,
-                x3, profile[j + 1].y, z3
-            };
-
-            vertices.insert(
-                vertices.end(),
-                points,
-                points + 18
+            vertices.push_back(
+                radius * std::sin(angle)
             );
         }
     }
 }
 
 void BottleRenderer::render() {
-    glClearColor(0.035f, 0.045f, 0.075f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
     if (!program || vertices.empty()) return;
+
+    glClearColor(
+        0.035f,
+        0.045f,
+        0.065f,
+        1.0f
+    );
+
+    glClear(
+        GL_COLOR_BUFFER_BIT |
+        GL_DEPTH_BUFFER_BIT
+    );
 
     glUseProgram(program);
 
-    glUniform4f(
-        colorLocation,
-        0.72f, 0.88f, 1.0f, 0.32f
+    float aspect =
+        static_cast<float>(width) /
+        static_cast<float>(height);
+
+    float angleX = rotationX * 0.0174533f;
+    float angleY = rotationY * 0.0174533f;
+
+    float cx = std::cos(angleX);
+    float sx = std::sin(angleX);
+
+    float cy = std::cos(angleY);
+    float sy = std::sin(angleY);
+
+    float rotationMatrix[16] = {
+        cy, sx * sy, -cx * sy, 0.0f,
+        0.0f, cx, sx, 0.0f,
+        sy, -sx * cy, cx * cy, 0.0f,
+        0.0f, 0.0f, -2.5f, 1.0f
+    };
+
+    float projection[16] = {
+        1.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, -1.02f, -1.0f,
+        0.0f, 0.0f, -0.20f, 0.0f
+    };
+
+    if (aspect > 1.0f) {
+        projection[0] /= aspect;
+    } else {
+        projection[5] *= aspect;
+    }
+
+    float mvp[16];
+
+    multiplyMatrix(
+        projection,
+        rotationMatrix,
+        mvp
     );
 
-    std::vector<GLfloat> transformed;
-    transformed.reserve(vertices.size());
+    glUniformMatrix4fv(
+        matrixLocation,
+        1,
+        GL_FALSE,
+        mvp
+    );
 
-    float aspect = (float)width / (float)height;
-    float scaleX = aspect > 1.0f ? 1.0f / aspect : 1.0f;
-    float scaleY = aspect < 1.0f ? aspect : 1.0f;
+    glEnable(GL_BLEND);
+    glBlendFunc(
+        GL_SRC_ALPHA,
+        GL_ONE_MINUS_SRC_ALPHA
+    );
 
-    float cx = cosf(rotationX);
-    float sx = sinf(rotationX);
-    float cy = cosf(rotationY);
-    float sy = sinf(rotationY);
+    glDepthMask(GL_FALSE);
 
-    for (size_t i = 0; i < vertices.size(); i += 3) {
-        float x = vertices[i];
-        float y = vertices[i + 1];
-        float z = vertices[i + 2];
-
-        float x1 = x * cy - z * sy;
-        float z1 = x * sy + z * cy;
-
-        float y2 = y * cx - z1 * sx;
-        float z2 = y * sx + z1 * cx;
-
-        transformed.push_back(x1 * scaleX);
-        transformed.push_back(y2 * scaleY);
-        transformed.push_back(z2);
-    }
+    glUniform4f(
+        colorLocation,
+        0.70f,
+        0.88f,
+        1.0f,
+        0.16f
+    );
 
     glEnableVertexAttribArray(positionLocation);
 
@@ -199,14 +308,32 @@ void BottleRenderer::render() {
         GL_FLOAT,
         GL_FALSE,
         0,
-        transformed.data()
+        vertices.data()
+    );
+
+    // Superficie translúcida de prototipo.
+    glDrawArrays(
+        GL_TRIANGLE_STRIP,
+        0,
+        static_cast<GLsizei>(vertices.size() / 3)
+    );
+
+    // Contorno brillante.
+    glUniform4f(
+        colorLocation,
+        0.85f,
+        0.95f,
+        1.0f,
+        0.75f
     );
 
     glDrawArrays(
-        GL_TRIANGLES,
+        GL_LINE_STRIP,
         0,
-        (GLsizei)(transformed.size() / 3)
+        static_cast<GLsizei>(vertices.size() / 3)
     );
 
     glDisableVertexAttribArray(positionLocation);
+
+    glDepthMask(GL_TRUE);
 }
