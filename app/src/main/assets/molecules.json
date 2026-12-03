@@ -1,0 +1,65 @@
+
+{
+  "molecules": [
+    {
+      "id": "water",
+      "name": "Agua",
+      "formula": "H2O",
+      "description": "Molécula formada por hidrógeno y oxígeno."
+    },
+    {
+      "id": "carbon_dioxide",
+      "name": "Dióxido de carbono",
+      "formula": "CO2",
+      "description": "Molécula formada por carbono y oxígeno."
+    },
+    {
+      "id": "oxygen",
+      "name": "Oxígeno molecular",
+      "formula": "O2",
+      "description": "Molécula diatómica."
+    },
+    {
+      "id": "nitrogen",
+      "name": "Nitrógeno molecular",
+      "formula": "N2",
+      "description": "Molécula diatómica."
+    },
+    {
+      "id": "hydrogen",
+      "name": "Hidrógeno molecular",
+      "formula": "H2",
+      "description": "Molécula diatómica."
+    },
+    {
+      "id": "methane",
+      "name": "Metano",
+      "formula": "CH4",
+      "description": "Molécula con un átomo de carbono."
+    },
+    {
+      "id": "ammonia",
+      "name": "Amoníaco",
+      "formula": "NH3",
+      "description": "Compuesto de nitrógeno e hidrógeno."
+    },
+    {
+      "id": "glucose",
+      "name": "Glucosa",
+      "formula": "C6H12O6",
+      "description": "Molécula orgánica importante en biología."
+    },
+    {
+      "id": "acetic_acid",
+      "name": "Ácido acético",
+      "formula": "CH3COOH",
+      "description": "Ácido orgánico presente en el vinagre."
+    },
+    {
+      "id": "ethanol",
+      "name": "Etanol",
+      "formula": "C2H6O",
+      "description": "Compuesto orgánico."
+    }
+  ]
+}
