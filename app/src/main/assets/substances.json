@@ -1,0 +1,115 @@
+
+{
+  "categories": [
+    {
+      "id": "atoms",
+      "name": "Átomos",
+      "icon": "atom",
+      "source": "elements.json"
+    },
+    {
+      "id": "acids",
+      "name": "Ácidos",
+      "icon": "flask",
+      "substances": [
+        {
+          "id": "acetic_acid",
+          "name": "Ácido acético",
+          "formula": "CH3COOH",
+          "kind": "liquid"
+        },
+        {
+          "id": "citric_acid",
+          "name": "Ácido cítrico",
+          "formula": "C6H8O7",
+          "kind": "powder"
+        }
+      ]
+    },
+    {
+      "id": "powders",
+      "name": "Polvos",
+      "icon": "powder",
+      "substances": [
+        {
+          "id": "sodium_bicarbonate",
+          "name": "Bicarbonato de sodio",
+          "formula": "NaHCO3",
+          "kind": "powder"
+        },
+        {
+          "id": "sodium_chloride",
+          "name": "Cloruro de sodio",
+          "formula": "NaCl",
+          "kind": "powder"
+        },
+        {
+          "id": "sugar",
+          "name": "Azúcar",
+          "formula": "C12H22O11",
+          "kind": "powder"
+        }
+      ]
+    },
+    {
+      "id": "ingredients",
+      "name": "Ingredientes",
+      "icon": "cherry",
+      "substances": [
+        {
+          "id": "milk",
+          "name": "Leche",
+          "kind": "liquid"
+        },
+        {
+          "id": "cherry",
+          "name": "Cereza",
+          "kind": "solid"
+        },
+        {
+          "id": "almond",
+          "name": "Almendra",
+          "kind": "solid"
+        },
+        {
+          "id": "apple",
+          "name": "Manzana",
+          "kind": "solid"
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "name": "Agua",
+      "icon": "droplet",
+      "substances": [
+        {
+          "id": "water",
+          "name": "Agua",
+          "formula": "H2O",
+          "kind": "liquid"
+        }
+      ]
+    },
+    {
+      "id": "toxics",
+      "name": "Tóxicos",
+      "icon": "warning",
+      "educational_only": true,
+      "substances": [
+        {
+          "id": "carbon_monoxide",
+          "name": "Monóxido de carbono",
+          "formula": "CO",
+          "warning": "Gas tóxico. Solo información educativa."
+        },
+        {
+          "id": "mercury",
+          "name": "Mercurio",
+          "formula": "Hg",
+          "warning": "Sustancia tóxica. Solo información educativa."
+        }
+      ]
+    }
+  ]
+}
